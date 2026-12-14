@@ -1,4 +1,4 @@
 export function plan(plants, capacity) {
-  const trays = Math.floor((plants - 1) / capacity) + 1
-  return { trays }
+  const trays = Math.floor(plants / capacity)
+  return { trays, spare: trays * capacity - plants }
 }

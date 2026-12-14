@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f4e9">
+<title>豆苗小站 · 育苗分盘</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4e9;color:#133e2c;font:16px/1.55 system-ui,sans-serif}
+main{max-width:830px;padding:clamp(22px,5vw,58px) 24px;margin:auto}
+header{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:2px}
+header svg{width:32px}header small{margin-left:auto;font:12px monospace;color:#607265}
+article{margin:36px 0 18px;display:grid;grid-template-columns:1fr 1fr;background:#fffefa;border:1px solid #e2dfcd;border-radius:27px;overflow:hidden}
+section,aside{padding:clamp(22px,4vw,44px)}
+h1{font-size:30px;line-height:1.25;letter-spacing:-1px;margin:0 0 32px}
+label{display:block;font-size:14px;font-weight:600;margin-top:22px}
+input,select{display:block;background:#faf9f4;border:1px solid #d8dbcc;border-radius:12px;width:100%;margin-top:8px;padding:12px 14px;font:600 18px system-ui;color:inherit}
+:focus-visible{outline:3px solid #87b372}
+aside{background:#164932;color:#fffbe5;display:flex;flex-direction:column;justify-content:center}
+output{font-size:18px}b{font:600 68px/1.05 system-ui;color:#ccf292;letter-spacing:-3px;margin-right:8px}
+#cells{display:grid;gap:7px;margin:24px 0 16px;background:#103b29;border-radius:16px;padding:14px}
+i{aspect-ratio:1;border-radius:50%;background:#346349}i.filled{background:#bdeb77;box-shadow:inset -3px -4px #8bbf5b}
+p{margin:0}#last{font-size:14px;color:#dfedd5}footer{font:13px system-ui;color:#5e7465;text-align:center}
+@media(max-width:580px){article{grid-template-columns:1fr;margin-top:22px}h1{margin-bottom:14px}#cells{max-width:285px;width:100%}}
+</style>
+<main>
+<header><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#518f44" d="M21 25Q17 7 38 5Q39 23 21 25"/><path fill="#194632" d="M21 26Q3 26 2 10Q21 10 21 26M18 22H22V36H18Z"/></svg>豆苗小站<small>SEEDLING LAB</small></header>
+<article>
+<section>
+<h1>育苗分盘</h1>
+<label>幼苗数量（棵）<input id="plants" type="number" min="1" max="99999" value="13" required></label>
+<label>每盘容量<select id="capacity"><option value="6">6 穴</option><option value="12" selected>12 穴</option><option value="24">24 穴</option><option value="48">48 穴</option></select></label>
+</section>
+<aside aria-live="polite">
+<p>最少需要</p><output id="total"></output><div id="cells" aria-hidden="true"></div>
+<p id="last"></p>
+</aside>
+</article>
+<footer>每穴种一棵 · 圆点表示最后一盘的占用情况</footer>
+</main>
+<script type="module">
+import { plan } from './plan.mjs'
+const [plants, capacity, total, cells, last] = ['plants','capacity','total','cells','last'].map(k => document.getElementById(k))
+function draw() {
+  cells.replaceChildren()
+  if (!plants.validity.valid) {
+    total.textContent = '—'
+    last.textContent = '请输入 1 到 99999 之间的整数'
+    return
+  }
+  const n = Number(plants.value), cap = Number(capacity.value)
+  const { trays, spare } = plan(n, cap)
+  const number = document.createElement('b')
+  number.textContent = trays
+  total.replaceChildren(number, ' 盘')
+  const used = (n - 1) % cap + 1
+  cells.style.gridTemplateColumns = 'repeat(' + (cap === 6 ? 3 : cap === 12 ? 4 : cap === 24 ? 6 : 8) + ',1fr)'
+  for (let i = 0; i < cap; i++) {
+    const spot = document.createElement('i')
+    if (i < used) spot.className = 'filled'
+    cells.append(spot)
+  }
+  last.textContent = '最后一盘 ' + used + ' 棵' + (Number.isInteger(spare) ? ' · 空余 ' + spare + ' 穴' : '')
+}
+document.addEventListener('input', draw)
+draw()
+</script>
+</html>
